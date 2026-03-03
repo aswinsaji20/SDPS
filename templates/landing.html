@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Welcome | Software Defect Prediction{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Professional Defect Risk Intelligence</h1>
+    <p>Predict defect-prone modules with confidence scores, risk bands, and batch analysis built for engineering teams.</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h2>For Developers</h2>
+        <p>Register and login to run single/batch predictions using validated project metrics.</p>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('register') }}">Create User Account</a>
+            <a class="btn secondary" href="{{ url_for('login') }}">User Login</a>
+        </div>
+    </div>
+    <div class="card">
+        <h2>For Administrators</h2>
+        <p>Manage platform usage and monitor prediction activity from the admin dashboard.</p>
+        <div class="actions">
+            <a class="btn warn" href="{{ url_for('admin_register') }}">Create Admin Account</a>
+            <a class="btn secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Software Defect Prediction{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div class="brand">
+                Defect Predictor
+                <small>Model Version: {{ model_version }}</small>
+            </div>
+            <div class="nav">
+                {% if current_user %}
+                    <span class="pill">{{ current_user['full_name'] }} ({{ current_user['role'] }})</span>
+                    <a class="pill" href="{{ url_for('dashboard') }}">Predict</a>
+                    {% if current_user['role'] == 'admin' %}
+                        <a class="pill" href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+                        <a class="pill" href="{{ url_for('admin_change_password') }}">Change Password</a>
+                    {% else %}
+                        <a class="pill" href="{{ url_for('change_password') }}">Change Password</a>
+                    {% endif %}
+                    <a class="pill" href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a class="pill" href="{{ url_for('login') }}">User Login</a>
+                    <a class="pill" href="{{ url_for('register') }}">User Register</a>
+                    <a class="pill" href="{{ url_for('admin_login') }}">Admin Login</a>
+                    <a class="pill" href="{{ url_for('admin_register') }}">Admin Register</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

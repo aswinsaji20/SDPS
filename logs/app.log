@@ -1,0 +1,24 @@
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 proba=0.9167 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 rows=1 defect_rate=1.0000
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 proba=0.9167 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 rows=1 defect_rate=1.0000
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 proba=0.6733 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 rows=498 defect_rate=0.4578
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 rows=13204 defect_rate=0.2992
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=user@example.com proba=0.9167 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=admin@example.com rows=1 defect_rate=1.0000
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com proba=0.6733 result=Defect Prone
+batch_prediction_failed
+Traceback (most recent call last):
+  File "C:\Users\aswin\OneDrive\Desktop\Software_Defect_Prediction_ML\app.py", line 481, in predict_batch
+    raise ValueError(f"Missing columns: {', '.join(missing_cols)}")
+ValueError: Missing columns: locCodeAndComment
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com rows=498 defect_rate=0.4578
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com proba=0.6733 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com rows=498 defect_rate=0.4578
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com proba=0.6733 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com rows=498 defect_rate=0.4578
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com rows=498 defect_rate=0.4578
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com proba=0.6733 result=Defect Prone
+batch_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com rows=498 defect_rate=0.4578
+single_prediction model_version=2026-03-03T04:43:09.983690+00:00 user=aswinsaji489@gmail.com proba=0.6733 result=Defect Prone

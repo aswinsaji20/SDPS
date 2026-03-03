@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Defect Prediction</title>
+    <style>
+        :root {
+            --bg-1: #f4efe6;
+            --bg-2: #f8f7f3;
+            --ink: #172026;
+            --muted: #5b646b;
+            --accent: #00796b;
+            --accent-2: #ffc857;
+            --danger: #b00020;
+            --card: #ffffff;
+            --line: #d8dee4;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background: radial-gradient(circle at 20% 20%, var(--bg-1), var(--bg-2));
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            margin-bottom: 16px;
+        }
+
+        h1, h2 { margin-top: 0; }
+
+        .sub {
+            color: var(--muted);
+            margin-bottom: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+        }
+
+        .actions {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button, .link-btn {
+            border: 0;
+            background: linear-gradient(135deg, var(--accent), #0097a7);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link-btn {
+            background: linear-gradient(135deg, #445, #667);
+            display: inline-block;
+        }
+
+        .result {
+            border-left: 5px solid var(--accent);
+            padding: 10px 12px;
+            background: #eef8f6;
+            border-radius: 8px;
+        }
+
+        .error {
+            border-left-color: var(--danger);
+            background: #fee;
+            color: var(--danger);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid var(--line);
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #f4f7f9;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 680px) {
+            .wrap { padding: 10px; }
+            .card { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1>Software Defect Prediction</h1>
+            <p class="sub">Enter module metrics for single prediction, or upload CSV for batch prediction.</p>
+            <p class="meta">Model version: {{ model_version }}</p>
+        </div>
+
+        {% if error_text %}
+            <div class="card result error">{{ error_text }}</div>
+        {% endif %}
+
+        {% if prediction_text %}
+            <div class="card result">
+                <h3>{{ prediction_text }}</h3>
+                {% if probability_text %}<p>{{ probability_text }}</p>{% endif %}
+                {% if risk_text %}<p>{{ risk_text }}</p>{% endif %}
+                {% if top_features %}
+                    <p><strong>Top contributing features</strong></p>
+                    <ul>
+                        {% for name, weight in top_features %}
+                            <li>{{ name }} (score: {{ '%.4f'|format(weight) }})</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>Single Prediction</h2>
+            <form action="/predict" method="post">
+                <div class="grid">
+                    {% for feature in feature_schema %}
+                        <div class="field">
+                            <label for="{{ feature.name }}">{{ feature.name }}</label>
+                            <div class="hint">Range: {{ '%.3f'|format(feature.min) }} to {{ '%.3f'|format(feature.max) }} | Mean: {{ '%.3f'|format(feature.mean) }}</div>
+                            <input
+                                type="number"
+                                step="any"
+                                id="{{ feature.name }}"
+                                name="{{ feature.name }}"
+                                required
+                                min="{{ feature.min }}"
+                                max="{{ feature.max }}"
+                                value="{{ feature.mean }}"
+                            >
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="actions">
+                    <button type="submit">Predict</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Batch Prediction (CSV)</h2>
+            <form action="/predict-batch" method="post" enctype="multipart/form-data">
+                <input type="file" name="csv_file" accept=".csv" required>
+                <div class="actions">
+                    <button type="submit">Upload and Predict</button>
+                    <a class="link-btn" href="/download-template">Download CSV Template</a>
+                </div>
+            </form>
+
+            {% if batch_results %}
+                <h3>Batch Preview (first 10 rows)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            {% for key in batch_results[0].keys() %}
+                                <th>{{ key }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in batch_results %}
+                            <tr>
+                                {% for val in row.values() %}
+                                    <td>{{ val }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

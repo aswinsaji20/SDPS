@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Prediction Workspace{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Prediction Workspace</h1>
+    <p>Run single module predictions or bulk CSV analysis with full traceability.</p>
+</div>
+
+{% if error_text %}
+    <div class="card status error">{{ error_text }}</div>
+{% endif %}
+
+{% if prediction_text %}
+    <div class="card status">
+        <h3>{{ prediction_text }}</h3>
+        {% if probability_text %}<p>{{ probability_text }}</p>{% endif %}
+        {% if risk_text %}<p>{{ risk_text }}</p>{% endif %}
+        {% if top_features %}
+            <p><strong>Top contributing features</strong></p>
+            <table>
+                <thead><tr><th>Feature</th><th>Score</th></tr></thead>
+                <tbody>
+                    {% for name, weight in top_features %}
+                    <tr><td>{{ name }}</td><td>{{ '%.4f'|format(weight) }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endif %}
+
+<div class="grid grid-2">
+    <div class="card">
+        <h2>Single Prediction</h2>
+        <form action="{{ url_for('predict') }}" method="post">
+            <div class="grid grid-2">
+                {% for feature in feature_schema %}
+                <div>
+                    <label for="{{ feature.name }}">{{ feature.name }}</label>
+                    <div class="hint">Range {{ '%.3f'|format(feature.min) }} to {{ '%.3f'|format(feature.max) }} | Mean {{ '%.3f'|format(feature.mean) }}</div>
+                    <input
+                        type="number"
+                        step="any"
+                        id="{{ feature.name }}"
+                        name="{{ feature.name }}"
+                        required
+                        min="{{ feature.min }}"
+                        max="{{ feature.max }}"
+                        value="{{ feature.mean }}"
+                    >
+                </div>
+                {% endfor %}
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">Run Prediction</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Batch Prediction (CSV)</h2>
+        <form action="{{ url_for('predict_batch') }}" method="post" enctype="multipart/form-data">
+            <label for="csv_file">Upload CSV File</label>
+            <input id="csv_file" type="file" name="csv_file" accept=".csv" required>
+            <div class="actions">
+                <button class="btn secondary" type="submit">Upload and Predict</button>
+                <a class="btn warn" href="{{ url_for('download_template') }}">Download Template</a>
+            </div>
+        </form>
+
+        {% if batch_results %}
+        <h3>Batch Preview (Top 10)</h3>
+        <table>
+            <thead>
+                <tr>
+                    {% for key in batch_results[0].keys() %}
+                    <th>{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in batch_results %}
+                <tr>
+                    {% for val in row.values() %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Admin Dashboard</h1>
+    <p>Monitor adoption, user growth, and latest prediction activity.</p>
+</div>
+
+<div class="grid grid-3">
+    <div class="card metric"><h3>Total Users</h3><p>{{ total_users }}</p></div>
+    <div class="card metric"><h3>Total Admins</h3><p>{{ total_admins }}</p></div>
+    <div class="card metric"><h3>Total Predictions</h3><p>{{ total_predictions }}</p></div>
+</div>
+
+<div class="card">
+    <h2>Recent Predictions</h2>
+    {% if recent_predictions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Mode</th>
+                <th>Result</th>
+                <th>Defect Probability</th>
+                <th>Risk</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in recent_predictions %}
+            <tr>
+                <td>{{ row['created_at'] }}</td>
+                <td>{{ row['full_name'] }}</td>
+                <td>{{ row['mode'] }}</td>
+                <td>{{ row['result'] }}</td>
+                <td>{{ '%.2f'|format(row['defect_probability'] * 100) }}%</td>
+                <td>{{ row['risk_level'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No predictions yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
